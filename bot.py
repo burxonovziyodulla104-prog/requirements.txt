@@ -375,20 +375,15 @@ def sensi_platform_chosen(call):
             "🍏 **iPhone / iPad** modelingiz nomini yozing\n*(Masalan: `iPhone 11`, `iPhone 13 Pro`, `iPhone X`)*:",
             parse_mode="Markdown"
         )
-      def start_bot():
-    try:
-        bot.remove_webhook()
-    except Exception:
-        pass
-    print("Bot Render.com da ishga tushdi...")
-    bot.infinity_polling(allowed_updates=["message", "callback_query"], timeout=60, long_polling_timeout=60)
+  @app.route('/')
+def home():
+    return "FF Bot 24/7 ishlayapti!"
 
-if __name__ == "__main__":
-    threading.Thread(target=start_bot, daemon=True).start()
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+def start_bot():
+    bot.remove_webhook()
+    print("Bot ishga tushdi...")
+    bot.infinity_polling(allowed_updates=["message", "callback_query"])
 
-        bot.remove_webhook()
-    except Exception:
-        pass
-    print("Bot Render.com da ishga tushdi...")
+threading.Thread(target=start_bot, daemon=True).start()
+app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
+
