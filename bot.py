@@ -11,7 +11,7 @@ TOKEN = "9049647981:AAGtc4VeB0hLpGonghrvgFPNIF8_Qa6ld_M"
 ADMIN_ID = 8154853493
 ADMIN_PASS = "ziyo2026"
 CHANNEL_USERNAME = "@httpsdasturchi"
-CHANNEL_LINK = "https://t.me"
+CHANNEL_LINK = "https://t.me/httpsdasturchi"
 # ==============================================
 
 bot = telebot.TeleBot(TOKEN)
