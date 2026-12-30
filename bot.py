@@ -95,6 +95,7 @@ def start_cmd(message):
 
 @bot.callback_query_handler(func=lambda call: call.data == "check_sub")
 def check_callback(call):
+    bot.answer_callback_query(call.id)
     if check_sub(call.from_user.id):
         bot.delete_message(call.message.chat.id, call.message.message_id)
         bot.send_message(
@@ -103,7 +104,7 @@ def check_callback(call):
             reply_markup=main_menu()
         )
     else:
-        bot.answer_callback_query(call.id, "❗️ Siz hali kanalga obuna bo'lmadingiz!", show_alert=True)
+        bot.send_message(call.message.chat.id, "❗️ Siz hali kanalga obuna bo'lmadingiz!", reply_markup=sub_menu())
 
 def generate_nicks(name):
     styles = [
@@ -227,6 +228,7 @@ def check_admin_pass(message):
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("adm_ver_"))
 def admin_choose_platform(call):
+    bot.answer_callback_query(call.id)
     if call.from_user.id != ADMIN_ID:
         return
     v_key = call.data.replace("adm_ver_", "")
@@ -243,6 +245,7 @@ def admin_choose_platform(call):
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("adm_set_"))
 def admin_ask_file(call):
+    bot.answer_callback_query(call.id)
     if call.from_user.id != ADMIN_ID:
         return
     parts = call.data.split("_")
@@ -270,125 +273,3 @@ def save_new_content(message, v_key, p_key):
             "caption": ""
         }
     else:
-        bot.send_message(message.chat.id, "❌ Faqat fayl yoki havola/matn yuboring!")
-        return
-
-      bot.send_message(message.chat.id, f"✅ **{VERSIONS[v_key]} — {PLATFORMS[p_key]}** muvaffaqiyatli saqlandi!", parse_mode="Markdown")
-
-@bot.message_handler(func=lambda message: True)
-def handle_buttons(message):
-    bot.clear_step_handler_by_chat_id(message.chat.id)
-    if not check_sub(message.from_user.id):
-        bot.send_message(
-            message.chat.id,
-            "❌ Botdan foydalanish uchun avval kanalimizga obuna bo'ling!",
-            reply_markup=sub_menu()
-        )
-        return
-
-    rev_versions = {v: k for k, v in VERSIONS.items()}
-    if message.text in rev_versions:
-        v_key = rev_versions[message.text]
-        markup = types.InlineKeyboardMarkup(row_width=3)
-        markup.add(
-            types.InlineKeyboardButton("📱 Android", callback_data=f"get_{v_key}_android"),
-            types.InlineKeyboardButton("🍏 iOS", callback_data=f"get_{v_key}_ios"),
-            types.InlineKeyboardButton("💻 PC", callback_data=f"get_{v_key}_pc")
-        )
-        bot.send_message(
-            message.chat.id,
-            f"📥 **{message.text}** uchun qurilmangizni tanlang:",
-            parse_mode="Markdown",
-            reply_markup=markup
-        )
-
-    elif message.text == "✨ Nik yasash":
-        msg = bot.send_message(message.chat.id, "✍️ O'yin uchun ismingizni yozing (masalan: `Asadbek`):", parse_mode="Markdown")
-        bot.register_next_step_handler(msg, process_nick)
-
-    elif message.text == "🎯 Sensi":
-        markup = types.InlineKeyboardMarkup(row_width=3)
-        markup.add(
-            types.InlineKeyboardButton("📱 Android", callback_data="sensi_plat_android"),
-            types.InlineKeyboardButton("🍏 iOS", callback_data="sensi_plat_ios"),
-            types.InlineKeyboardButton("💻 PC", callback_data="sensi_plat_pc")
-        )
-        bot.send_message(
-            message.chat.id,
-            "🎯 **Sensi (Sezgirlik)** sozlamalari uchun qurilmangizni tanlang:",
-            parse_mode="Markdown",
-            reply_markup=markup
-        )
-
-@bot.callback_query_handler(func=lambda call: call.data.startswith("get_"))
-def send_platform_file(call):
-    bot.answer_callback_query(call.id)
-    if not check_sub(call.from_user.id):
-        bot.send_message(call.message.chat.id, "❗️ Avval kanalga obuna bo'ling!", reply_markup=sub_menu())
-        return
-
-    parts = call.data.split("_")
-    v_key = parts[1]
-    p_key = parts[2]
-    data = load_data()
-    item = data.get(v_key, {}).get(p_key)
-
-    if item and item["type"] == "document":
-        bot.send_document(call.message.chat.id, item["content"], caption=item["caption"])
-    elif item:
-        bot.send_message(call.message.chat.id, item["content"], parse_mode="Markdown")
-    else:
-        bot.send_message(call.message.chat.id, "⏳ Bu bo'lim uchun fayl hali yuklanmagan!")
-
-@bot.callback_query_handler(func=lambda call: call.data.startswith("sensi_plat_"))
-def sensi_platform_chosen(call):
-    bot.answer_callback_query(call.id)
-    plat = call.data.replace("sensi_plat_", "")
-    if plat == "pc":
-        pc_sensi = (
-            "💻 **PC (BlueStacks / MSI App Player) uchun Headshot Sensi:**\n\n"
-            "• O'yin ichidagi Obzor (General): `0` yoki `15`\n"
-            "• Kollimator (Red Dot): `65`\n"
-            "• 2x Pritsel: `75`\n"
-            "• 4x Pritsel: `80`\n"
-            "• Snayper (AWM): `50`\n"
-            "• Emulyator X o'qi (Yonbosh): `1.45`\n"
-            "• Emulyator Y o'qi (Tepaga tortish): `2.15`\n"
-            "• Sichqoncha (Mouse) DPI: `800` yoki `1000`"
-        )
-        bot.edit_message_text(pc_sensi, call.message.chat.id, call.message.message_id, parse_mode="Markdown")
-    elif plat == "android":
-        bot.delete_message(call.message.chat.id, call.message.message_id)
-        msg = bot.send_message(
-            call.message.chat.id,
-            "📱 **Android** telefoningiz aniq nomini yozing\n*(Masalan: `Redmi Note 11`, `Samsung A52`, `Poco X3 Pro`)*:",
-            parse_mode="Markdown"
-        )
-        bot.register_next_step_handler(msg, process_device_name, "android")
-    elif plat == "ios":
-        bot.delete_message(call.message.chat.id, call.message.message_id)
-        msg = bot.send_message(
-            call.message.chat.id,
-            "🍏 **iPhone / iPad** modelingiz nomini yozing\n*(Masalan: `iPhone 11`, `iPhone 13 Pro`, `iPhone X`)*:",
-            parse_mode="Markdown"
-        )
-        bot.register_next_step_handler(msg, process_device_name, "ios")
-
-app = Flask(__name__)
-
-@app.route('/')
-def home():
-    return "FF Bot 24/7 ishlayapti!", 200
-
-def start_bot():
-    try:
-        bot.remove_webhook()
-    except Exception:
-        pass
-    print("Bot Render.com da ishga tushdi...")
-    bot.infinity_polling(allowed_updates=["message", "callback_query"], timeout=60, long_polling_timeout=60)
-
-if __name__ == "__main__":
-    threading.Thread(target=start_bot, daemon=True).start()
-    port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
