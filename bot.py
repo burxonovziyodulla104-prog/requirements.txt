@@ -273,8 +273,7 @@ def save_new_content(message, v_key, p_key):
         bot.send_message(message.chat.id, "❌ Faqat fayl yoki havola/matn yuboring!")
         return
 
-    save_data(data)
-    bot.send_message(message.chat.id, f"✅ **{VERSIONS[v_key]} — {PLATFORMS[p_key]}** muvaffaqiyatli saqlandi!", parse_mode="Markdown")
+      bot.send_message(message.chat.id, f"✅ **{VERSIONS[v_key]} — {PLATFORMS[p_key]}** muvaffaqiyatli saqlandi!", parse_mode="Markdown")
 
 @bot.message_handler(func=lambda message: True)
 def handle_buttons(message):
@@ -323,8 +322,9 @@ def handle_buttons(message):
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("get_"))
 def send_platform_file(call):
+    bot.answer_callback_query(call.id)
     if not check_sub(call.from_user.id):
-        bot.answer_callback_query(call.id, "❗️ Avval kanalga obuna bo'ling!", show_alert=True)
+        bot.send_message(call.message.chat.id, "❗️ Avval kanalga obuna bo'ling!", reply_markup=sub_menu())
         return
 
     parts = call.data.split("_")
@@ -333,14 +333,16 @@ def send_platform_file(call):
     data = load_data()
     item = data.get(v_key, {}).get(p_key)
 
-    if item["type"] == "document":
+    if item and item["type"] == "document":
         bot.send_document(call.message.chat.id, item["content"], caption=item["caption"])
-    else:
+    elif item:
         bot.send_message(call.message.chat.id, item["content"], parse_mode="Markdown")
-    bot.answer_callback_query(call.id)
+    else:
+        bot.send_message(call.message.chat.id, "⏳ Bu bo'lim uchun fayl hali yuklanmagan!")
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("sensi_plat_"))
 def sensi_platform_chosen(call):
+    bot.answer_callback_query(call.id)
     plat = call.data.replace("sensi_plat_", "")
     if plat == "pc":
         pc_sensi = (
@@ -384,7 +386,7 @@ def start_bot():
     except Exception:
         pass
     print("Bot Render.com da ishga tushdi...")
-    bot.infinity_polling(timeout=60, long_polling_timeout=60)
+    bot.infinity_polling(allowed_updates=["message", "callback_query"], timeout=60, long_polling_timeout=60)
 
 if __name__ == "__main__":
     threading.Thread(target=start_bot, daemon=True).start()
