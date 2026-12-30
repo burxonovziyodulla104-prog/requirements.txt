@@ -375,7 +375,9 @@ def sensi_platform_chosen(call):
             "🍏 **iPhone / iPad** modelingiz nomini yozing\n*(Masalan: `iPhone 11`, `iPhone 13 Pro`, `iPhone X`)*:",
             parse_mode="Markdown"
         )
-  @app.route('/')
+app = Flask(__name__)
+
+@app.route('/')
 def home():
     return "FF Bot 24/7 ishlayapti!"
 
@@ -386,4 +388,5 @@ def start_bot():
 
 threading.Thread(target=start_bot, daemon=True).start()
 app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
+
 
